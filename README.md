@@ -1,119 +1,75 @@
-# YumeChat Harness
+# YumeChat for DeepSeek Harness
 
-在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Web 会话里输入 `/yume 分镜`，即可启动 [YumeChat](https://github.com/aib-abc/YumeChat) 并打开分镜页。客户端已经运行时，会将对应窗口带到前台。输入 `/yume` 直接回到聊天。
+**在同一个桌面窗口里切换 YumeChat 和原生 Agent。** 插件启动后直接显示角色对话和 Live2D 舞台。顶部的 **Agent** 标签会显示 Harness 自己的工作区、会话、任务、插件和设置。点窗口上沿的 **← 返回 YumeChat** 即可继续刚才的对话。
 
-这是一款独立的 Windows 命令插件。它通过 `dsh.bundle.patch` 加载，使用 `ctx.commands.register` 注册用户命令，无须 API Key 或额外运行时依赖。
+作者 [aib-abc](https://github.com/aib-abc) · [独立桌面版](https://github.com/aib-abc/YumeChat) · [版本记录](https://github.com/aib-abc/YumeChat-Harness/releases) · [反馈问题](https://github.com/aib-abc/YumeChat-Harness/issues)
 
-## Windows 完整版
+![在 Harness 窗口中运行的 YumeChat 角色对话与模型舞台](docs/screenshots/workspace.png)
 
-[下载 Windows x64 完整版 1.0.1](https://github.com/aib-abc/YumeChat-Harness/releases/download/v1.0.1/YumeChat-Harness-1.0.1-Windows-x64.zip)
+## 安装或升级到 2.0.0
 
-完整版包含 YumeChat 2.0.1 和 Harness 插件 1.0.1。完整解压后，双击根目录的 `YumeChat.exe` 即可启动客户端。打开「模型」即可使用 11、ATRI 和 Hiyori，三个模型均可离线显示，无须另装运行库。
+适用于 Windows 上的 DeepSeek Harness Desktop。开发和验证使用桌面端随附的 DSH 0.3.0-rc.3 运行环境。需要本机用户配置、可写的应用目录和支持 WebGL 的图形环境。其他预览版本的插件加载接口可能变化。
 
-要从已有的 Harness 会话切换页面，请按下面的步骤连接。
+请先阅读[许可与资源说明](NOTICE.md)和[第三方许可](THIRD-PARTY.md)。构建包中 Cubism Web Framework 部分适用 [Live2D Open Software License](https://www.live2d.com/eula/live2d-open-software-license-agreement_cn.html)。接收该部分须承接其协议，若不接受，请勿下载、安装或传播含该部分的构建包。
 
-1. 确认同一台 Windows 电脑上可以运行 `dsh web`。安装脚本需要 Node.js、pnpm 和 Harness CLI，请先在终端检查 `node --version`、`pnpm --version`、`dsh --version`。
-2. 将整个压缩包解压到准备长期存放的位置。保留客户端和插件的相对位置。
+1. [下载 Windows 插件压缩包](https://github.com/aib-abc/YumeChat-Harness/releases/download/v2.0.0/YumeChat-Harness-2.0.0-Plugin.zip)，完整解压。可用 [SHA256SUMS.txt](https://github.com/aib-abc/YumeChat-Harness/releases/download/v2.0.0/SHA256SUMS.txt) 核对文件。
+2. 双击 **Install.cmd**。安装器自动查找 Harness 桌面版，通过其自带的插件管理器安装到 `desktop` 配置。若找不到便携版，先打开一次 Harness，保持它运行并再双击安装器。
+3. 看到安装成功后，保存手头的工作，从 Harness 菜单完全退出并重新打开。启动时应直接看见上图。无需另装 YumeChat、Node.js 或 Live2D Core，也无需在聊天框中输入任何指令。
+4. 首次使用模型服务时，点 **Agent** 检查 Harness 的账号与模型配置。回到 YumeChat 的 **设置 → 模型服务** 选择模型。自动模式优先使用可用的 DeepSeek Flash，找不到时选择列表中的首项。已明确选择的服务不可用时会提示重新选择。
 
-   ```text
-   D:\Apps\YumeChat\
-   ├─ YumeChat.exe
-   └─ YumeChat-Harness\
-      ├─ Install.cmd
-      ├─ package.json
-      └─ …
-   ```
+**从 1.x 升级**直接按上述步骤安装，无需先卸载。旧版只注册了 `/yume`。如果管理器显示 `Already up to date`，又提示“无法从依赖变更中确定安装了哪一个包”，说明这次安装没有产生可识别的依赖变更。重复提交相同的 Git 地址可能仍会复用锁定版本。双击安装器会准备独立的本地副本并检查实际安装结果。
 
-3. 双击 `Install.cmd`。脚本检查客户端和 Harness，将本地包安装到当前用户的 `web` 配置，并核对插件条目。保留这个目录，pnpm 会链接到它。
-4. 重启 `dsh web`，在会话输入框中先发送 `/yume check`，再发送 `/yume 分镜`。第一条只检查路径，第二条可验证实际窗口切换。
+安装前会备份现有的 `package.json`、`pnpm-lock.yaml` 和 `pnpm-workspace.yaml` 到 `%LOCALAPPDATA%\YumeChat\Harness\backups`。运行副本位于同级的 `packages`，请保留该目录。安装器无需替换 Harness 的可执行文件或修改其应用包。
 
-安装脚本使用当前环境中的 `DSH_HOME`。如果平时在特定终端设置此变量，请在同一终端运行 `node .\install.mjs`。仅在自己控制的本机 Harness 配置上启用。命令启动的是 Harness 所在电脑上的应用。
+## 使用
 
-## 已有客户端时使用轻量版
-
-如果已经有支持 `--yume-open` 的 YumeChat，可单独下载[插件源码](https://github.com/aib-abc/YumeChat-Harness)。将含有 `Install.cmd` 的整个插件目录放在 `YumeChat.exe` 旁边，按上面的步骤安装并验证。源码包不含桌面程序和模型。
-
-## 命令
-
-| 输入 | 打开的页面 |
+| 入口 | 操作 |
 | --- | --- |
-| `/yume`、`/yume chat`、`/yume 聊天` | 聊天 |
-| `/yume live2d`、`/yume 舞台` | Live2D 模型管理 |
-| `/yume teach`、`/yume 教学` | 教学 |
-| `/yume storyboard`、`/yume 分镜` | 分镜 |
-| `/yume characters`、`/yume 角色` | 角色 |
-| `/yume models`、`/yume 模型` | 模型管理 |
-| `/yume agent`、`/yume 智能体` | Agent |
-| `/yume html`、`/yume scenes`、`/yume 场景` | HTML 场景 |
-| `/yume settings`、`/yume 设置` | 设置 |
+| 对话与角色 | 管理会话、编辑角色卡和世界书、邀请角色群聊，接收流式回复。沉浸模式可让模型铺满舞台。 |
+| 模型 | 内置 11、ATRI 和 Hiyori。选择 ZIP 或文件夹导入，点击「绑定角色」或「设为默认」。模型描述文件还需要同目录的纹理、动作与模型数据。 |
+| 设置 | 切换十套主题，调节磨砂边缘、动效、字号、面板透明度、快捷短语、模型位置和气泡方向。 |
+| 教学 | 浏览数学、物理课程和视频，操作滑块，按步骤演示或做练习。点击「AI 出题」生成练习，点击「制作讲解」保存分步说明。 |
+| 分镜 | 试读《潮汐来信》，也可以新建项目、填写脚本、定制排版、逐镜编辑、修改生成稿和导出 HTML、Markdown、CSV 或 JSON。角色参考图只保留在工作台，生成使用文字描述。 |
+| HTML | 进入《坂道来信》三维场景，或切换到另一个内置场景。建议先点击画面使其获得键盘焦点。 |
+| Agent | 回到当前原生 Harness 窗口。可通过顶部按钮或 Ctrl + Alt + Y 往返。原生任务仍由 Harness 管理。 |
 
-`/yume help` 或 `/yume 帮助` 显示命令列表。英文参数忽略大小写。
+![点击 Agent 后的原生 Harness 窗口，顶部可返回工作台](docs/screenshots/agent.png)
 
-## 客户端放在其他位置
+### 分镜与教学
 
-插件先检查 `YUMECHAT_EXE`。未设置时依次检查插件目录、上一级目录、`%LOCALAPPDATA%\Programs\YumeChat` 和 `%ProgramFiles%\YumeChat`。若显式路径错误，会停止查找。请指向本地的 `YumeChat.exe`，不要指向快捷方式或安装程序。
+![分镜排版与镜头工作台](docs/screenshots/storyboard.png)
 
-在插件目录打开 PowerShell，可为本次终端指定路径并启动。
+![互动教学与模型舞台](docs/screenshots/teaching.png)
 
-```powershell
-$env:YUMECHAT_EXE = 'D:\Apps\YumeChat\YumeChat.exe'
-node .\install.mjs
-dsh web
-```
+## 数据与边界
 
-若需持久生效，请在 Windows 用户环境变量中保存 `YUMECHAT_EXE`，然后重新打开终端。
+- 工作台通过 Harness 客户端插件模块挂载，保留原生界面。两边独立管理会话。切到 Agent 会保留当前工作台页面和未发送草稿，暂停模型渲染与正在播放的课程视频。关闭应用前请保存重要内容。
+- 工作台会话、项目、偏好和自行导入的模型保存在宿主浏览器的 IndexedDB。更换来源或清除应用数据可能使记录不可用。独立版和原生 Agent 的历史记录不会自动迁移。建议定期导出重要对话和分镜。
+- 宿主后端只向本机已认证的所有者提供工作台。对话、AI 出题、生成讲解和分镜会把相应文字及必要上下文交给所选服务，可能产生费用。接口密钥由 Harness 管理，插件不会要求在前端重填密钥。不要在对话里输入密码或令牌。
+- 角色对话使用模型服务。涉及读写文件、工具执行和工作区权限的任务请切换到原生 Agent。独立版的摄像头面捕、桌面挂件和本地语音合成不在此插件内。插件未打包个人 Skills、专有 Cubism Core 或任何用户配置。
+- 若页面未正常启动，可点启动页的「进入原生 Agent」，在原生插件管理器中核对 `dsh-yumechat` 是否启用及版本。需要恢复原有启动界面时在该处停用或卸载并重启。请勿删除整个配置目录。
 
-## 手动安装与卸载
+## 开发与校验
 
-在插件目录打开 PowerShell。以下命令适用于 Harness 的交互式 `web` 配置。首次使用可先运行 `dsh web` 完成初始化，退出后再安装。
+仓库的 `web/` 已包含浏览器产物和校验过的资源。`client.js` 控制同窗切换，`index.mjs` 提供认证路由、媒体分段读取与模型流，`src/` 负责页面适配和本地存储。`release-files.json` 记录浏览器产物的 SHA-256。
 
-```powershell
-dsh plugin --profile web add "$((Get-Location).Path)"
-dsh web
-```
-
-如果命令没有出现在输入框的斜杠菜单，请在插件管理页检查 `dsh-yumechat` 与 `command-yumechat` 是否启用，然后重启 Harness。升级时可在原目录替换插件文件并重新运行安装脚本。需要移动目录或卸载时，先执行以下命令。
+本地运行测试需要 Node.js 22 或更高版本。重新构建还需检出 [YumeChat v2.0.1](https://github.com/aib-abc/YumeChat/tree/v2.0.1) 并安装其锁定依赖。以下 PowerShell 示例在两个仓库的共同父目录运行。
 
 ```powershell
-dsh plugin --profile web remove dsh-yumechat
+git clone --branch v2.0.1 --depth 1 https://github.com/aib-abc/YumeChat.git
+git clone https://github.com/aib-abc/YumeChat-Harness.git
+npm --prefix ./YumeChat ci
+$env:YUMECHAT_SOURCE = (Resolve-Path ./YumeChat).Path
+npm --prefix ./YumeChat-Harness run build
+npm --prefix ./YumeChat-Harness test
 ```
 
-卸载只移除该配置中的插件。客户端和聊天数据保持原样。
+测试使用本机模拟模型，覆盖资源完整性、访问权限、视频分段读取、模型路由和分段回复，不会调用付费接口。公共发布应按清单收录浏览器文件，避免加入旧构建、缓存和个人数据。
 
-## 隐私与边界
+## 社区与版权
 
-- 只传一个固定的页面参数，例如 `--yume-open=storyboard`。不接收附件、提示词、草稿、文件路径、URL 或任意命令。插件不会替用户发消息、生成分镜或执行 HTML。
-- 通过 Node.js 直接启动客户端，禁用 shell，仅传递桌面应用需要的系统环境变量。插件不读取用户密钥、聊天记录或客户端配置，也不发起网络请求。
-- Harness 会记录命令的开始和结果。插件设置 `recordInput: false`，并避免在返回信息中回显参数、系统错误和本机路径。请不要向命令输入任何敏感信息。
-- “已请求”表示 Windows 已创建进程。若窗口没有切换，请检查客户端版本以及 `YUMECHAT_EXE` 指向的副本。只在有交互式命令服务的会话中使用此插件。
+欢迎非营利学习、交流和反馈。**YumeChat 交流群 1138122366**
 
-## 开发与验证
+<img src="docs/community.jpg" alt="YumeChat QQ 交流群二维码" width="240">
 
-可在 Node.js 24 下直接运行 `npm test`。完整测试另需已安装的 Harness CLI 和 pnpm。在 Windows 上将下方参数替换为本地 CLI 包的 `lib\bin.js` 路径。
-
-```powershell
-node test\harness.mjs 'D:\Tools\node_modules\@deepseek-ai\dsh\lib\bin.js'
-npm pack --dry-run
-```
-
-已在 Harness `0.2.0-rc.2`、`0.2.1-rc.1`、`0.3.0-rc.3` 的 CLI 和命令服务上验证。集成测试在临时用户目录中运行真实的安装和卸载操作，通过 Cordis 和 CommandRuntime 验证九个目标、中文别名、参数记录与重载。测试替换了最终的进程调用，避免打开个人客户端。npm 包只提供插件运行文件与说明，双击安装脚本随 GitHub 源码和完整版提供。
-
-## 实机效果
-
-以下截图展示了命令打开的 YumeChat 桌面窗口和示例会话。模型 11 使用独立开发的 YumeChat MOC 引擎。ATRI 和 Hiyori 使用内置的 [Purism Core 1.1.0](https://sakura2d.org/)，该引擎采用 MIT 许可证。模型绑定与许可说明见[主应用说明](https://github.com/aib-abc/YumeChat#live2d-安装与许可)和[第三方归属](NOTICE.md)。
-
-![对话与 Live2D](docs/screenshots/chat-greenhouse.png)
-
-| 分镜板 | 互动课堂 |
-| --- | --- |
-| ![分镜](docs/screenshots/story-cyber.png) | ![教学](docs/screenshots/lesson-aqua.png) |
-
-## 交流
-
-欢迎加入 YumeChat QQ 交流群 **1138122366**，交流使用技巧或反馈问题。
-
-<img src="docs/community.jpg" width="280" alt="YumeChat QQ 交流群 1138122366 二维码">
-
-## 许可与反馈
-
-原创部分由 aib-abc 按 [MIT](LICENSE) 发布。欢迎非营利学习与交流。第三方归属和侵权反馈方式见 [NOTICE.md](NOTICE.md)，使用问题可提交至[项目问题页](https://github.com/aib-abc/YumeChat-Harness/issues)。请勿上传密钥、原始配置或完整会话日志。
+原创且有权授权的代码采用 [MIT](LICENSE)。模型、美术、课程、场景、截图、标识及第三方组件各自保留原有权利，详见[许可说明](NOTICE.md)。本项目由社区独立维护。软件按现状提供，生成内容可能有误，请自行复核。若发现权利或署名问题，请在 [Issues](https://github.com/aib-abc/YumeChat-Harness/issues) 提供文件路径与权利依据，避免公开个人证件或密钥。

@@ -1,3 +1,3 @@
 - insert:
-    - id: command-yumechat
+    - id: yumechat-workspace
       name: dsh-yumechat

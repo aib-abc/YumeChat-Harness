@@ -1,0 +1,12 @@
+#root .win-btns,#root .tb-status .stat-chip:not(.act),#root .models-wrap .model-tool:not(.model-delete),
+#root .model-custom-engine,#root .models-wrap .panel-head button:last-child,#root .stage-panel [title="渲染到桌面挂件"],
+#root .mic-btn,#root .stage-bar [title^="嘴型同步"],#root .mouth-level{display:none!important}
+#root .titlebar,#root .titlebar *{-webkit-app-region:no-drag}
+#root .ym-scenes iframe{border:0;flex:1;width:100%;min-height:0}
+.ym-scrim{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:#111c3059;backdrop-filter:blur(9px)}
+.ym-lesson{width:min(660px,92vw);max-height:88vh;padding:18px;display:grid;gap:14px;overflow:auto}
+.ym-lesson select{max-width:220px}
+.ym-lesson textarea,.ym-lesson article{padding:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.ym-lesson textarea{width:100%;color:inherit;background:#94abbd19;border:1px solid #839fa655;resize:vertical;border-radius:12px}
+@media(max-width:1050px){#root .brand .txt,#root .titlebar .jp{display:none}#root .tab-btn{min-width:0;padding-inline:8px}#root .titlebar .tabs{overflow-x:auto}}
+@media(max-width:890px){#root .right-col:not(.collapsed):not(.immersive){max-width:32vw}#root .sidebar{max-width:21vw}}

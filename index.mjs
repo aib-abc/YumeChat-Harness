@@ -1,59 +1,142 @@
-import { findClient, requestOpen } from './launcher.mjs'
+import {createReadStream} from 'node:fs'
+import {realpath, stat} from 'node:fs/promises'
+import {extname, resolve, sep} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {randomUUID} from 'node:crypto'
+import {pipeline} from 'node:stream/promises'
+import {once} from 'node:events'
 
-export const name = 'command-yumechat'
-export const inject = ['commands']
-
-const pages = [
-  ['chat', '聊天'],
-  ['live2d', 'Live2D', '舞台'],
-  ['teach', '教学'],
-  ['storyboard', '分镜'],
-  ['characters', '角色'],
-  ['models', '模型'],
-  ['agent', '智能体'],
-  ['scenes', 'HTML 场景', 'html', '场景'],
-  ['settings', '设置'],
-]
-const shortcuts = new Map()
-for (const page of pages) {
-  for (const word of page) shortcuts.set(word.toLowerCase(), page)
+export const inject = ['webServer']
+const directory = fileURLToPath(new URL('./web/',import.meta.url))
+const types = {
+  '.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8',
+  '.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml',
+  '.mp4':'video/mp4','.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg','.zip':'application/zip'
 }
-
-const help = [
-  '输入 /yume 打开聊天，或在后面加页面名。中文也可以，例如 /yume 分镜。',
-  ...pages.map(([id, label]) => `/yume ${id}  ·  ${label}`),
-  '/yume check  ·  检查 Windows 客户端位置，不启动应用',
-].join('\n')
-
-const success = text => ({ kind: 'success', text })
-const failure = text => ({ kind: 'error', text })
-
-export function apply(ctx) {
-  // CommandRuntime 将注册项绑定到当前 Cordis 作用域，重载时自动注销。
-  ctx.commands.register({
-    definitionId: 'dsh-yumechat/yume',
-    name: 'yume',
-    description: '打开 YumeChat 的聊天、Live2D、教学、分镜或 HTML 场景',
-    input: { hint: '[chat | live2d | teach | storyboard | html | help]' },
-    recordInput: false,
-    async handler({ rawInput, signal }) {
-      const input = rawInput.trim().toLowerCase()
-      if (input === 'help' || input === '帮助') return success(help)
-      const check = input === 'check' || input === '检查'
-      const page = shortcuts.get(input || 'chat')
-      if (!check && !page) return failure('无法识别页面。输入 /yume help 查看可用名称。')
-      if (signal.aborted) return failure('已取消。')
-      if (process.platform !== 'win32') return failure('请在安装了 YumeChat 的 Windows 电脑上运行 Harness。')
-      const client = await findClient()
-      if (!client) return failure('找不到客户端。请将 YUMECHAT_EXE 设为 YumeChat.exe 的完整路径，再重启 Harness。')
-      if (check) return success('已找到 YumeChat.exe。使用 /yume 启动聊天。')
-      if (signal.aborted) return failure('已取消。')
-      try {
-        await requestOpen(client, page[0])
-        return success(`已请求 YumeChat 打开「${page[1]}」。`)
-      } catch {
-        return failure('启动失败。请确认能直接运行 YumeChat.exe，并检查 Windows 权限。')
+const end = (res,code,msg='') => {res.writeHead(code,{'Content-Type':'text/plain; charset=utf-8'});res.end(msg)}
+function localOwner(req,peer){
+  if(peer?.principal?.kind!=='owner' || peer.signal?.aborted)return false
+  const address=req.socket?.remoteAddress?.replace(/^::ffff:/i,'')
+  return address==='::1' || /^127(?:\.\d{1,3}){3}$/.test(address||'')
+}
+async function asset(req,res,path) {
+  if (!['GET','HEAD'].includes(req.method)) return end(res,405)
+  if (!path || path.includes('\\') || path.includes(':') || path.includes('\0') ||
+      path.split('/').some(p=>!p || p.startsWith('.'))) return end(res,404)
+  const root=await realpath(directory)
+  const file=await realpath(resolve(root,path))
+  if(!file.startsWith(root+sep)) return end(res,404)
+  const meta=await stat(file)
+  if(!meta.isFile())return end(res,404)
+  const ext=extname(file).toLowerCase()
+  res.setHeader('Content-Type',types[ext]||'application/octet-stream')
+  res.setHeader('Cache-Control',['.html','.js','.css'].includes(ext)?'no-store':'private, max-age=3600')
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  if(ext==='.html'&&path!=='index.html')res.setHeader('Content-Security-Policy',"sandbox allow-scripts allow-pointer-lock; default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval' blob:; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:")
+  const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
+  const start=range?Number(range[1]):0
+  const last=Math.min(meta.size-1,range?.[2]?Number(range[2]):meta.size-1)
+  res.setHeader('Accept-Ranges','bytes')
+  // A bundler may emit an empty side-effect module. A regular GET is still valid.
+  if(!range&&meta.size===0){
+    res.writeHead(200,{'Content-Length':0});res.end();return
+  }
+  if(start>=meta.size||last<start){
+    res.setHeader('Content-Range','bytes */'+meta.size)
+    res.writeHead(416);res.end();return
+  }
+  if(range)res.setHeader('Content-Range','bytes '+start+'-'+last+'/'+meta.size)
+  res.setHeader('Content-Length',last-start+1)
+  res.writeHead(range?206:200)
+  if(req.method==='HEAD')return res.end()
+  await pipeline(createReadStream(file,{start,end:last}),res)
+}
+async function catalog(llm){
+  if(!llm)return []
+  const available=await Promise.all(llm.listProviders().map(async ({id:provider})=>{
+    try{
+      const models=await llm.listModels(provider)
+      return models.map(({id:model,name,maxTokens})=>({provider,model,name,maxTokens}))
+    }catch{return []}
+  }))
+  return available.flat()
+}
+async function reply(req,res,llm,hostSignal){
+  if(req.method!=='POST'||req.headers['x-yumechat']!=='chat'||!/^application\/json\b/i.test(req.headers['content-type']||''))return end(res,403)
+  const controller=new AbortController()
+  const signal=AbortSignal.any([controller.signal,hostSignal,AbortSignal.timeout(240000)])
+  res.once('close',()=>controller.abort())
+  let bytes=0
+  const buffers=[]
+  for await(const chunk of req){
+    if((bytes+=chunk.length)>2_000_000)return end(res,413,'对话内容过长，请新建会话。')
+    buffers.push(chunk)
+  }
+  let body
+  try{body=JSON.parse(Buffer.concat(buffers).toString())}catch{return end(res,400,'无效的 JSON。')}
+  const {messages,provider,model,maxTokens}=body||{}
+  if(!Array.isArray(messages)||!messages.length||messages.length>1024||
+      messages.some(m=>!m||!['user','assistant','system'].includes(m.role)||typeof m.content!=='string'))return end(res,400,'消息格式不正确。')
+  const options=await catalog(llm)
+  // Never dispatch a draft to a different provider when a saved route disappears.
+  const fixedProvider=provider!=null&&provider!==''&&provider!=='auto'
+  const fixedModel=model!=null&&model!==''&&model!=='auto'
+  const candidates=options.filter(r=>(!fixedProvider||r.provider===provider)&&(!fixedModel||r.model===model))
+  const route=candidates.find(r=>/deepseek/i.test(r.provider)&&/flash/i.test(r.model))||candidates[0]
+  if(!route&&(fixedProvider||fixedModel))return end(res,409,'所选提供方或模型已不可用，请重新选择模型。')
+  if(!route)return end(res,503,'请在 Agent 的 Harness 设置中登录并选择可用模型。')
+  const controls={provider:route.provider,model:route.model}
+  if(Number.isInteger(maxTokens)&&maxTokens>0) controls.maxTokens=Math.min(maxTokens,route.maxTokens||16384,16384)
+  const call=await llm.prepareCall(controls,signal)
+  const conversation=messages.filter(m=>m.role!=='system').map(m=>({
+    id:randomUUID(),role:m.role,content:[{type:'text',text:m.content}],
+    source:m.role==='assistant'?{kind:'model',provider:route.provider,model:route.model}:{kind:'dsh-yumechat'}
+  }))
+  res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store, no-transform'})
+  let sent=false
+  for await(const item of call.stream({...call.config,signal,sessionId:randomUUID(),
+      system:messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'),messages:conversation})){
+    signal.throwIfAborted()
+    if(item.type==='text-delta'&&item.text){
+      sent=true
+      if(!res.write(JSON.stringify({delta:item.text})+'\n'))await once(res,'drain',{signal})
+    }
+  }
+  res.end(JSON.stringify(sent?{done:true}:{error:'模型未返回文字，请在 Agent 中检查模型和登录状态。'})+'\n')
+}
+export function apply(ctx){
+  const active=new AbortController()
+  let llm
+  ctx.inject(['llm'],scope=>{llm=scope.llm;scope.effect(()=>()=>{llm=undefined})})
+  ctx.effect(()=>{
+    const dispose=ctx.webServer.register({
+      // Harness adds the slash when matching children of a prefix.
+      kind:'prefix',path:'/yumechat',auth:'required',
+      async handler(req,res,peer){
+        if(!localOwner(req,peer))return end(res,403)
+        let path
+        try{
+          const pathname=new URL(req.url,'http://local').pathname
+          if(!pathname.startsWith('/yumechat/'))return end(res,404)
+          path=decodeURIComponent(pathname.slice('/yumechat/'.length))
+          if(path==='chat')return await reply(req,res,llm,peer.signal?AbortSignal.any([active.signal,peer.signal]):active.signal)
+          if(path==='catalog.json'){
+            if(req.method!=='GET')return end(res,405)
+            res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
+            return res.end(JSON.stringify(await catalog(llm)))
+          }
+          return await asset(req,res,path)
+        }catch{
+          if(res.destroyed||res.writableEnded)return
+          if(res.headersSent){
+            if(path==='chat')res.end(JSON.stringify({error:'生成中断，请检查 Harness 的模型设置或网络。'})+'\n')
+            else res.destroy()
+          }else if(path==='chat')end(res,502,'调用失败，请在 Agent 中检查模型、账号额度与网络。')
+          else end(res,404)
+        }
       }
-    },
-  })
+    })
+    return ()=>{active.abort();dispose()}
+  },'YumeChat embedded workspace')
 }

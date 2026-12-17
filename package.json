@@ -1,7 +1,7 @@
 {
   "name": "dsh-yumechat",
-  "version": "1.0.1",
-  "description": "在 DeepSeek Harness 的 /yume 命令中打开或切换 YumeChat 的工作区。",
+  "version": "2.0.0",
+  "description": "在 DeepSeek Harness 同一窗口内直接使用 YumeChat 工作台，Agent 标签返回原生会话。",
   "author": "aib-abc",
   "license": "MIT",
   "repository": {
@@ -14,31 +14,30 @@
   "exports": {
     ".": "./index.mjs",
     "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml"
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./client": "./client.js"
   },
   "files": [
     "index.mjs",
-    "launcher.mjs",
+    "client.js",
     "cordis.patch.yml",
-    "docs/community.jpg",
-    "docs/screenshots/*.png",
-    "NOTICE.md"
+    "web",
+    "NOTICE.md",
+    "THIRD-PARTY.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    }
-  },
-  "peerDependencies": {
-    "@deepseek-ai/dsh-commands": ">=0.2.0-rc.2 <0.4.0"
-  },
-  "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-commands": {
-      "optional": true
+    },
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "immediately": true
     }
   },
   "scripts": {
-    "test": "node --test test/plugin.test.mjs",
-    "test:harness": "node test/harness.mjs"
+    "build": "node build.mjs",
+    "test": "node --test test/workspace.test.mjs"
   }
 }
