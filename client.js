@@ -68,6 +68,13 @@ body[data-yumechat-theme=cyber] {
   --yc-band:repeating-linear-gradient(111deg,#56e5ff0b 0 1px,transparent 1px 22px),linear-gradient(100deg,#102b3c,#071723,#133348);
 }
 
+/* The Windows preload samples these two tokens on a hidden, body-level span.
+   Let the band's actual gradient show through the native caption. Scope the
+   override to the sampler so dialogs, menus and the sidebar keep their fills. */
+html[data-windows-titlebar] body[data-yumechat-theme] > span[style*="--dsw-specific-sidebar-fill"][style*="--dsw-alias-label-primary"] {
+  --dsw-specific-sidebar-fill:transparent;
+  --dsw-alias-label-primary:var(--yc-caption-ink,var(--yc-ink));
+}
 #yumechat-band,#yumechat-bar,#yumechat-workspace {position:fixed;inset:0;box-sizing:border-box}
 #yumechat-band {
   pointer-events:none;z-index:25;height:var(--yc-top);background:var(--yc-band,transparent);
@@ -228,6 +235,13 @@ body[data-yumechat-theme=cyber] #root [class*="_iconButton"][class*="_toggle"] {
           else delete body.dataset.yumechatAgent
           if(ready&&(!agent||skin==='follow'))body.dataset.yumechatTheme=theme
           else delete body.dataset.yumechatTheme
+          // Harness observes inline body styles for palette changes, not our data attributes.
+          // Refresh on theme and Agent changes only, never on animation frames or resize.
+          if(desktop&&root.hasAttribute('data-windows-titlebar')){
+            const ink=body.dataset.yumechatTheme?getComputedStyle(body).getPropertyValue('--yc-ink').trim():''
+            if(ink)body.style.setProperty('--yc-caption-ink',ink)
+            else body.style.removeProperty('--yc-caption-ink')
+          }
           native.setAttribute('aria-pressed',String(skin==='native'))
           follow.setAttribute('aria-pressed',String(skin==='follow'))
         }
@@ -301,7 +315,7 @@ body[data-yumechat-theme=cyber] #root [class*="_iconButton"][class*="_toggle"] {
           window.removeEventListener('resize',syncTop)
           delete body.dataset.yumechatAgent
           delete body.dataset.yumechatTheme
-          for(const prop of ['--yc-left','--yc-right','--yc-top'])body.style.removeProperty(prop)
+          for(const prop of ['--yc-left','--yc-right','--yc-top','--yc-caption-ink'])body.style.removeProperty(prop)
           mount.remove();bar.remove();band.remove();style.remove()
         }
       },'YumeChat / Agent')

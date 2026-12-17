@@ -1,6 +1,6 @@
 {
   "name": "dsh-yumechat",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "在 DeepSeek Harness 同一窗口内直接使用 YumeChat 工作台，Agent 标签返回原生会话。",
   "author": "aib-abc",
   "license": "MIT",
