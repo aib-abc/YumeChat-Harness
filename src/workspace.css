@@ -1,6 +1,5 @@
 #root .win-btns,#root .tb-status .stat-chip:not(.act),#root .models-wrap .model-tool:not(.model-delete),
-#root .model-custom-engine,#root .models-wrap .panel-head button:last-child,#root .stage-panel [title="渲染到桌面挂件"],
-#root .mic-btn,#root .stage-bar [title^="嘴型同步"],#root .mouth-level{display:none!important}
+#root .model-custom-engine,#root .models-wrap .panel-head button:last-child,#root .mic-btn{display:none!important}
 #root .titlebar,#root .titlebar *{-webkit-app-region:no-drag}
 #root .ym-scenes iframe{border:0;flex:1;width:100%;min-height:0}
 .ym-scrim{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:#111c3059;backdrop-filter:blur(9px)}
@@ -9,4 +8,174 @@
 .ym-lesson textarea,.ym-lesson article{padding:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
 .ym-lesson textarea{width:100%;color:inherit;background:#94abbd19;border:1px solid #839fa655;resize:vertical;border-radius:12px}
 @media(max-width:1050px){#root .brand .txt,#root .titlebar .jp{display:none}#root .tab-btn{min-width:0;padding-inline:8px}#root .titlebar .tabs{overflow-x:auto}}
-@media(max-width:890px){#root .right-col:not(.collapsed):not(.immersive){max-width:32vw}#root .sidebar{max-width:21vw}}
+.ym-pane-shade {display:none}
+@media(max-width:1300px){
+  #root .right-col:not(.collapsed):not(.immersive){max-width:max(330px,31vw)}
+  #root .sidebar{max-width:22vw}
+  #root .chat-head{flex-wrap:wrap;gap:8px;row-gap:10px}
+  #root .chat-head .who{min-width:min(100%,180px)}
+  #root .chat-head .actions{flex-wrap:wrap;gap:5px}
+  #root .stage-panel .panel-head{flex-wrap:wrap;row-gap:5px}
+  #root .stage-panel .stage-bar{flex-wrap:wrap;gap:5px}
+}
+/* Keep the editor in flow. Narrow widths expose full-size panes through the title bar. */
+@media(max-width:1080px) {
+  #root .ym-pane-shade[data-pane=sessions] {
+    display:block;position:absolute;inset:0;z-index:11;border:0;background:#13243645;backdrop-filter:blur(4px)
+  }
+  #root .ym-pane-shade + .main-area .sidebar {
+    visibility:hidden;position:absolute;inset:10px auto 10px 10px;width:min(312px,84vw);
+    z-index:12;max-width:none;box-shadow:0 10px 32px #13243633
+  }
+  #root .ym-pane-shade[data-pane=sessions] + .main-area .sidebar {visibility:visible}
+}
+@media(max-width:830px) {
+  #root .ym-pane-shade[data-pane=stage] {
+    display:block;position:absolute;inset:0;z-index:11;border:0;background:#13243645;backdrop-filter:blur(4px)
+  }
+  #root .ym-pane-shade + .main-area .col-splitter {display:none}
+  #root .ym-pane-shade + .main-area .right-col:not(.collapsed):not(.immersive) {
+    visibility:hidden;position:absolute;inset:10px 10px 10px auto;width:min(420px,90vw)!important;
+    z-index:12;max-width:none;box-shadow:0 10px 32px #13243633
+  }
+  #root .ym-pane-shade[data-pane=stage] + .main-area .right-col:not(.collapsed):not(.immersive) {visibility:visible}
+}
+
+/* The portal shares this stylesheet through a shadow root on the host title bar. */
+:host(#yumechat-navigation){display:block;height:100%;container:ym-title / inline-size}
+.ym-nav {
+  --yc-radius:9px;
+  height:100%;
+  font:600 12px/1.25 system-ui,"Microsoft YaHei UI",sans-serif;
+  color:var(--yc-ink);
+  letter-spacing:normal;
+  user-select:none;
+  & *, & *::before, & *::after {box-sizing:border-box}
+  & #ym-options, & .titlebar {height:100%}
+  & .titlebar, & .tabs, & .brand, & .lb, & .tb-status {
+    display:flex;align-items:center;justify-content:center;white-space:nowrap
+  }
+  & .win-btns, & .stat-chip:not(.act), & .jp, & .ym-menu {display:none}
+  & .ym-sessions,& .ym-stage {display:none}
+  & .titlebar {gap:16px}
+  & .spacer {flex:1 0 32px}
+  & .brand {gap:8px;color:var(--yc-accent);padding-left:15px;border-left:1px solid var(--yc-line)}
+  & .brand .mark {
+    display:grid;place-items:center;width:24px;height:24px;color:var(--yc-on);
+    border-radius:9px 9px 9px 3px;background:var(--yc-fill);box-shadow:inset 0 0 0 1px #ffffff37;
+  }
+  & .brand .txt {display:grid;gap:1px}
+  & .brand .t {font:800 12px/1.1 "Segoe UI",sans-serif;letter-spacing:.095em}
+  & .brand .s {font-size:8px;font-weight:500;line-height:1;letter-spacing:.22em}
+  & .tabs {gap:4px}
+  & .lb {gap:5px}
+  & button {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:29px;
+    min-width:0;padding:0 12px;cursor:pointer;outline-offset:1px;font:inherit;letter-spacing:inherit;
+    border:1px solid transparent;border-radius:var(--yc-radius);color:inherit;
+    background:transparent;-webkit-app-region:no-drag;pointer-events:auto;
+  }
+  & button:hover {background:color-mix(in srgb,var(--yc-accent) 10%,var(--yc-card));border-color:var(--yc-line)}
+  & button:active {transform:translateY(1px)}
+  & button:focus-visible {outline:2px solid var(--yc-accent)}
+  & .stat-chip {border-color:var(--yc-line);border-radius:20px;height:25px;padding:0 10px}
+  & :is(.tab-btn.active,.stat-chip.on,.ym-menu) {
+    color:var(--yc-on);background:var(--yc-fill);border-color:var(--yc-line);
+    box-shadow:0 1px 3px var(--yc-line),inset 0 1px #ffffff38;
+  }
+  &[data-theme=greenhouse] {
+    --yc-radius:8px 8px 8px 3px;
+    & .brand .mark {border-radius:13px 2px;transform:rotate(-6deg)}
+    & .tab-btn:not(.active) {border-color:#99663d40;background:linear-gradient(#fff7e7ab,#d8a77c33)}
+  }
+  &[data-theme=letter] {
+    --yc-radius:4px;
+    & .tab-btn {font-family:Georgia,"Songti SC","SimSun",serif}
+    & .active {outline:1px dashed #ffe1af91;outline-offset:-4px}
+    & .brand .mark {border-radius:50%;box-shadow:0 0 0 2px var(--yc-card),0 0 0 3px var(--yc-line)}
+  }
+  &[data-theme=yuru] {
+    --yc-radius:4px 4px 11px 11px;
+    & .brand .mark {clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:6px;border-radius:0}
+  }
+  &[data-theme=aqua] {
+    --yc-radius:18px;
+    & .active {box-shadow:0 2px 6px #0e649a38,inset 0 2px 5px #afffff7a}
+    & .brand .mark {border-radius:50% 50% 50% 5px}
+  }
+  &[data-theme=cyber] {
+    --yc-radius:3px 8px;
+    & .active {border-color:var(--yc-accent);box-shadow:inset 0 0 8px #2bb9dc55,0 0 7px #4de1fd4d}
+    & .brand .mark {border-radius:4px 9px 4px 9px;border:1px solid var(--yc-accent)}
+  }
+  &[data-busy=true] .brand .mark svg {transform:scale(1.22)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ym-nav[data-motion=true] button {transition:background-color .16s,color .14s,border-color .16s,transform .14s,box-shadow .2s}
+  .ym-nav[data-motion=true][data-busy=true] .brand .mark svg {animation:ym-generating 2.5s ease-in-out infinite}
+}
+@keyframes ym-generating {50% {transform:rotate(90deg) scale(.8)}}
+@container ym-title (max-width:965px) {
+  .ym-nav {
+    & .titlebar {gap:9px}
+    & .brand {padding-left:9px}
+    & .tabs {gap:2px}
+    & button {padding-inline:8px}
+  }
+}
+@container ym-title (max-width:825px) {
+  .ym-nav .brand .txt {display:none}
+}
+@container ym-title (max-width:725px) {
+  .ym-nav {
+    & .brand {display:none}
+    & button {padding-inline:6px}
+    & .lb {gap:3px}
+    & .titlebar {gap:5px}
+  }
+}
+@container ym-title (max-width:625px) {
+  .ym-nav {
+    & .lb svg {display:none}
+    & .tabs {gap:1px}
+  }
+}
+@container ym-title (max-width:495px) {
+  .ym-nav {
+    & .lb, & .stat-chip {font-size:0;gap:0}
+    & .lb svg {display:block;width:15px;height:15px}
+    & .stat-chip svg {width:14px;height:14px}
+    & .tab-btn, & .stat-chip {width:29px;height:28px;padding:0}
+    & .tabs {gap:3px}
+  }
+}
+@media(max-width:1080px) {
+  .ym-nav {
+    display:flex;align-items:center;gap:4px;
+    & #ym-options {flex:1;min-width:0}
+    & .ym-sessions, & .ym-stage {border-color:var(--yc-line);width:28px;padding:0}
+    & .ym-sessions {display:flex}
+    & button[aria-expanded=true] {background:var(--yc-fill);color:var(--yc-on)}
+  }
+}
+@media(max-width:830px){.ym-nav .ym-stage{display:flex}}
+@container ym-title (max-width:410px) {
+  .ym-nav {
+    display:flex;align-items:center;
+    & .ym-menu {display:flex;margin-right:auto}
+    & #ym-options {
+      display:none;position:fixed;top:var(--yc-top);left:clamp(6px,var(--yc-left),100vw - 224px);
+      height:auto;padding:9px;border:1px solid var(--yc-line);border-radius:12px;
+      box-shadow:0 10px 36px #13182626;background:var(--yc-card);-webkit-app-region:no-drag;pointer-events:auto;
+    }
+    &[data-open=true] #ym-options {display:block}
+    & .titlebar {display:grid;gap:5px}
+    & .spacer, & .tb-status:empty {display:none}
+    & .tabs {display:grid;grid-template-columns:repeat(2,94px);gap:3px}
+    & .tab-btn, & .stat-chip {width:100%;height:33px}
+    & .stat-chip, & .lb {font-size:12px;gap:7px}
+  }
+}
+@container ym-title (max-width:170px) {
+  .ym-nav .ym-menu span {display:none}
+}

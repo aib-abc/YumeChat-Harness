@@ -21,6 +21,10 @@
 
 前端还使用 React、Zustand、Three.js、Marked、fflate 等组件。具体版本、作者署名及许可原文见 [第三方软件声明](THIRD-PARTY.md)。请随发布包保留这些声明、[LICENSE](LICENSE) 和各组件自带的许可文件。
 
+## 语音与面捕
+
+语音客户端及其依赖的许可见 [speech/LICENSES.md](speech/LICENSES.md)，网络服务及本机服务的使用说明见 [speech/README.md](speech/README.md)。桌面组件所用的 Microsoft WebView2 SDK 文件随附[许可](desktop/webview2/LICENSE.txt)和[声明](desktop/webview2/NOTICE.txt)。MediaPipe 的说明见[第三方软件声明](THIRD-PARTY.md)。面捕模型在首次使用时由用户设备单独获取，不随代码或安装包分发。
+
 ## 模型、课程与其他素材
 
 随包资源来自 YumeChat v2.0.1 的公开资源清单。代码的 MIT 许可不授予下列素材的再分发、商用、改编或训练权利。使用时请核对对应素材的授权范围。

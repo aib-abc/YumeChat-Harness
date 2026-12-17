@@ -1,6 +1,6 @@
 {
   "name": "dsh-yumechat",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "在 DeepSeek Harness 同一窗口内直接使用 YumeChat 工作台，Agent 标签返回原生会话。",
   "author": "aib-abc",
   "license": "MIT",
@@ -22,6 +22,11 @@
     "client.js",
     "cordis.patch.yml",
     "web",
+    "desktop.mjs",
+    "desktop",
+    "speech.mjs",
+    "speech",
+    "face.mjs",
     "NOTICE.md",
     "THIRD-PARTY.md",
     "LICENSE"
@@ -38,6 +43,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/workspace.test.mjs"
+    "test": "node --test test/workspace.test.mjs test/speech.test.mjs test/desktop.test.mjs"
   }
 }

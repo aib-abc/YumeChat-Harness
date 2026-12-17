@@ -1,5 +1,7 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 web/** -text
+desktop/webview2/** -text
+speech/edge-client.cjs -text
 docs/**/*.png -text
 docs/*.jpg -text

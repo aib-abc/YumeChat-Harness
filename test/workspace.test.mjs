@@ -68,3 +68,21 @@ test('an unavailable provider cannot silently forward chat to another provider',
     body:JSON.stringify({provider:'missing',model:'example',messages:[{role:'user',content:'test'}]})})
   assert.equal(reply.status,409)
 })
+
+test('speech, desktop and camera are private, camera frames do not open hardware',async()=>{
+  for(const path of ['camera.html','desktop.html','runtime/mediapipe/face_landmarker.task']){
+    assert.equal((await get(path)).status,404,path)
+  }
+  for(const path of ['speech','desktop']){
+    const payload={method:'POST',body:JSON.stringify({action:'status'})}
+    assert.equal((await get(path,payload)).status,403)
+    assert.equal((await get(path,{...payload,headers:{'x-yumechat':path,'x-guest':'1'}})).status,403)
+  }
+  const post=async action=>await get('desktop',{method:'POST',headers:{'x-yumechat':'desktop','content-type':'application/json'},body:JSON.stringify({action})})
+  assert.equal((await (await post('status')).json()).open,false)
+  assert.deepEqual(await (await post('camera-frame')).json(),{open:false,seq:0,face:null})
+  assert.equal((await post('unknown')).status,400)
+  assert.equal((await get('desktop/upload/local-00000000-0000-0000-0000-000000000000/script.js',{
+    method:'POST',headers:{'x-yumechat':'desktop'},body:'test'
+  })).status,400)
+})

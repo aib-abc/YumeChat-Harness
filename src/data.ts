@@ -1,3 +1,4 @@
+import {restoreClips} from './sound'
 import { marked } from 'marked'
 import { DEFAULT_CHARACTER, DEFAULT_SETTINGS } from '../../src/shared/defaults'
 import { lessonFiles, type LessonFile } from '../../src/shared/lessonFiles'
@@ -135,18 +136,32 @@ function createStore(db: ReturnType<typeof database>) {
 
   // Only Harness owns the provider connection. Ignore desktop endpoint overrides, headers
   // and credentials even if an older component passes a complete settings object.
+  let faceActive=false
   function hydrate(saved?: AppSettings, patch?: Partial<AppSettings>) {
     const current = merge(merge(defaults, saved), patch)
     const { model, provider } = current.llm as LLMConfig & { provider?: string }
     const selection = { ...defaults.llm, model: model || 'auto', provider: model && model !== 'auto' ? provider || '' : '' }
     current.llm = selection
     current.stt = { ...defaults.stt }
+    current.tts.streamPlayback = false
+    current.tts.warmupOnStart = false
+    current.tts.mode = 'v2'
     return current
   }
   return {
-    getSettings: async () => structuredClone(hydrate(await db.get('settings', 'current'))),
+    getSettings: async () => {
+      const current=structuredClone(hydrate(await db.get('settings', 'current')))
+      if(current.live2d.trackMode==='face')current.live2d.trackMode='mouse'
+      return current
+    },
     async saveSettings(patch: Partial<AppSettings>) {
-      const next = (await db.change('settings', 'current', saved => hydrate(saved, patch)))!
+      const next = (await db.change('settings', 'current', saved => {
+        const current=hydrate(saved,patch)
+        if(current.live2d.trackMode==='face')current.live2d.trackMode='mouse'
+        return current
+      }))!
+      if(patch.live2d?.trackMode)faceActive=patch.live2d.trackMode==='face'
+      if(faceActive)next.live2d.trackMode='face'
       settingsChanged.emit(next)
       return next
     },
@@ -164,7 +179,7 @@ function createStore(db: ReturnType<typeof database>) {
       return list
     },
     onCharactersChanged: charactersChanged.on,
-    listSessions: () => db.list('sessions'),
+    listSessions: () => db.list('sessions').then(restoreClips),
     saveSession: (session: ChatSession) => db.put('sessions', session.id, session),
     async deleteSession(id: string) {
       await db.change('sessions', id, null)

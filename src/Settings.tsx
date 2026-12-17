@@ -3,6 +3,7 @@ import { useApp } from '../../src/renderer/src/store/app'
 import Icon from '../../src/renderer/src/components/Icon'
 import { pickStageModel, resolveStage } from '../../src/renderer/src/lib/stageConfig'
 import type { AppSettings, LLMConfig, Live2DSettings, ThemeName, UIConfig } from '../../src/shared/types'
+import {Voice,DesktopSettings} from './Voice'
 import './settings.css'
 
 type Provider = { model: string; provider: string; name: string }
@@ -242,6 +243,8 @@ function Stage() {
 }
 
 export default function Settings() {
+  const [panel,select]=useState(()=>sessionStorage.getItem('ym-panel')||'general')
+  useEffect(()=>{sessionStorage.removeItem('ym-panel')},[])
   return <section className="center-col glass yp-settings" aria-label="偏好设置">
     <div className="panel-head">
       <Icon name="settings" size={17}/>偏好设置
@@ -250,10 +253,14 @@ export default function Settings() {
         <Icon name="chevronLeft" size={14}/>返回聊天
       </button>
     </div>
-    <div className="yp-scroll">
+    <div className="yp-scroll" key={panel}>
+      <div className="ym-tabs"><div className="ym-segments" role="group" aria-label="设置分区">
+        {[['general','外观与对话','settings'],['voice','语音与口型','volume'],['desktop','舞台与面捕','desktop']].map(([key,label,icon])=>
+          <button type="button" key={key} aria-pressed={panel===key} onClick={()=>select(key)}><Icon name={icon} size={15}/>{label}</button>)}
+      </div></div>
       <div className="yp-layout">
-        <div className="yp-column"><Appearance/><QuickReplies/></div>
-        <div className="yp-column"><ProviderPicker/><Stage/></div>
+        {panel==='voice'?<Voice/>:panel==='desktop'?<><div className="yp-column"><Stage/></div><DesktopSettings/></>:
+        <><div className="yp-column"><Appearance/></div><div className="yp-column"><ProviderPicker/><QuickReplies/></div></>}
       </div>
     </div>
   </section>

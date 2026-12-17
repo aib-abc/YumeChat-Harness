@@ -5,6 +5,8 @@ import App from '../../src/renderer/src/App'
 import {useApp} from '../../src/renderer/src/store/app'
 import {createData} from './data'
 import {createModels} from './models'
+import {pet,bindCompanion} from './companion'
+import {speech} from './sound'
 import {llm,group} from './requests'
 import './settings.css'
 import './workspace.css'
@@ -52,8 +54,8 @@ const sys={
 Object.assign(window,{yuki:{
   ...createData(),models:createModels(),llm,group,sys,
   skills:{list:async()=>[],read:async()=>''},
-  tts:{onStreamStart:subscribe,onPcm:subscribe,onStreamClip:subscribe,onStreamEnd:subscribe,cancelGroup:noop},
-  pet:{onFromPet:subscribe,toPet:noop,pushLipSync:noop},
+  tts:speech,
+  pet,
   dsh:{onUpdateState:subscribe},input:{onSend:subscribe}
 }})
 window.addEventListener('keydown',e=>{
@@ -65,4 +67,5 @@ window.addEventListener('message',e=>{
   if(!e.data.visible)document.querySelectorAll('video,audio').forEach(m=>(m as HTMLMediaElement).pause())
   document.dispatchEvent(new Event('visibilitychange'))
 })
+bindCompanion()
 createRoot(document.getElementById('root')!).render(<App/>)

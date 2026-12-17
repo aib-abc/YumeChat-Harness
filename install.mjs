@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url'
 
 const source = dirname(fileURLToPath(import.meta.url))
 const name = 'dsh-yumechat'
-const payload = ['package.json', 'cordis.patch.yml', 'index.mjs', 'client.js', 'web', 'NOTICE.md', 'THIRD-PARTY.md', 'LICENSE']
+const payload = ['package.json', 'cordis.patch.yml', 'index.mjs', 'client.js', 'web', 'desktop.mjs', 'desktop', 'speech.mjs', 'speech', 'face.mjs', 'NOTICE.md', 'THIRD-PARTY.md', 'LICENSE']
+const required = ['package.json','client.js','index.mjs','web/index.html','web/app.js','web/desktop.html',
+  'web/desktop.js','web/camera.html','web/camera.js','desktop.mjs','face.mjs','speech.mjs','speech/edge-client.cjs',
+  'desktop/Widget.cs','desktop/webview2/Microsoft.Web.WebView2.Core.dll','desktop/webview2/Microsoft.Web.WebView2.Wpf.dll',
+  'desktop/webview2/WebView2Loader.dll','web/runtime/mediapipe/vision_wasm_internal.wasm','web/runtime/mediapipe/vision_wasm_nosimd_internal.wasm']
 const backupFiles = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']
 const desktop = 'DeepSeek Harness.exe'
 class SetupIssue extends Error {}
@@ -40,7 +44,7 @@ function install() {
   }
   if (!process.env.LOCALAPPDATA || !isAbsolute(process.env.LOCALAPPDATA)) throw new SetupIssue('无法定位本机应用程序目录。')
   const pkg = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'))
-  if (pkg.name !== name || !payload.every(file => existsSync(join(source, file))) || !isFile(join(source, 'web', 'index.html'))) {
+  if (pkg.name !== name || !payload.every(file => existsSync(join(source, file))) || !required.every(file => isFile(join(source,file)))) {
     throw new SetupIssue('未找到完整的 YumeChat 工作台。请解压已构建的桌面插件发行包后重试。')
   }
 
@@ -85,7 +89,7 @@ function install() {
     throw new SetupIssue('桌面插件安装失败，请检查 Harness 版本、网络与目录权限。备份和插件副本已保留。')
   }
   const installed = join(profile, 'node_modules', name)
-  for (const file of ['package.json', 'client.js', 'index.mjs', 'web/index.html']) {
+  for (const file of required) {
     if (!isFile(join(installed, file)) ||
         !readFileSync(join(installed, file)).equals(readFileSync(join(target, file)))) {
       throw new SetupIssue('安装命令已结束，但未能确认桌面插件版本，请在 Harness 插件管理器中检查 dsh-yumechat。')

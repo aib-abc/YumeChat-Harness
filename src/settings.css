@@ -317,3 +317,18 @@
   .yp-reset { flex-wrap: wrap; }
   .yp-stage { grid-template-columns: 1fr; }
 }
+
+.ym-tabs{display:flex;justify-content:center;margin:0 auto 22px}
+.ym-segments{display:flex;align-items:stretch;padding:4px;gap:4px;background:var(--yp-panel);border:1px solid var(--yp-rule);border-radius:var(--r-md);box-shadow:0 2px 0 var(--yp-rule)}
+.ym-segments button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;padding:10px clamp(9px,2.1cqi,30px);border:1px solid transparent;background:none;color:var(--ink-soft);font-weight:650;font-size:13px;border-radius:var(--r-sm);white-space:nowrap;transition:background-color .2s,color .2s}
+.ym-segments button[aria-pressed=true]{background:var(--yp-fill);color:var(--ink);border-color:color-mix(in srgb,var(--a1) 65%,var(--ink));box-shadow:0 2px 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+.ym-segments button:hover{color:var(--ink);background:color-mix(in srgb,var(--a1) 10%,transparent)}
+.ym-field{display:grid;gap:7px;font-weight:650;min-width:0}
+.ym-field :is(input,select){font-weight:450}
+.ym-signal{margin-left:auto;height:26px;display:flex;align-items:center;gap:2px;color:var(--a1);--level:0}
+.ym-signal i{background:currentColor;border-radius:2px;width:3px;transform:scaleY(calc(.15 + .85 * var(--level)));opacity:calc(.52 + var(--level));transition:transform 50ms ease}
+.ym-audition{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.ym-audition span{max-width:100%;color:var(--ink-soft);overflow-wrap:anywhere}
+.ym-sample{resize:vertical;line-height:1.8}
+.yp-card .ym-segments{box-shadow:none;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+@container yp (max-width:560px){.ym-segments button{padding:9px 6px;font-size:12px}.ym-segments svg{display:none}}
