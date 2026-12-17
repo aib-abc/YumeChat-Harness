@@ -1,6 +1,6 @@
 {
   "name": "dsh-yumechat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "在 DeepSeek Harness 的 /yume 命令中打开或切换 YumeChat 的工作区。",
   "author": "aib-abc",
   "license": "MIT",

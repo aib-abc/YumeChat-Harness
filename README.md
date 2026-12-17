@@ -6,9 +6,11 @@
 
 ## Windows 完整版
 
-[下载 Windows x64 完整版 1.0.0](https://github.com/aib-abc/YumeChat-Harness/releases/download/v1.0.0/YumeChat-Harness-1.0.0-Windows-x64.zip)
+[下载 Windows x64 完整版 1.0.1](https://github.com/aib-abc/YumeChat-Harness/releases/download/v1.0.1/YumeChat-Harness-1.0.1-Windows-x64.zip)
 
-完整版已包含 YumeChat 和插件。完整解压后即可双击根目录的 `YumeChat.exe` 使用客户端，无须再安装一份 YumeChat。要从已有的 Harness 会话切换页面，请按下面的步骤连接。
+完整版包含 YumeChat 2.0.1 和 Harness 插件 1.0.1。完整解压后，双击根目录的 `YumeChat.exe` 即可启动客户端。打开「模型」即可使用 11、ATRI 和 Hiyori，三个模型均可离线显示，无须另装运行库。
+
+要从已有的 Harness 会话切换页面，请按下面的步骤连接。
 
 1. 确认同一台 Windows 电脑上可以运行 `dsh web`。安装脚本需要 Node.js、pnpm 和 Harness CLI，请先在终端检查 `node --version`、`pnpm --version`、`dsh --version`。
 2. 将整个压缩包解压到准备长期存放的位置。保留客户端和插件的相对位置。
@@ -98,7 +100,7 @@ npm pack --dry-run
 
 ## 实机效果
 
-以下为命令打开的 YumeChat 桌面窗口，截图使用本地已安装的 Live2D 运行库和示例会话。Windows 完整版包含三个模型。专有 Core 需通过「模型」页检查许可并安装，安装方法见[主应用说明](https://github.com/aib-abc/YumeChat#live2d-安装与许可)。
+以下截图展示了命令打开的 YumeChat 桌面窗口和示例会话。模型 11 使用独立开发的 YumeChat MOC 引擎。ATRI 和 Hiyori 使用内置的 [Purism Core 1.1.0](https://sakura2d.org/)，该引擎采用 MIT 许可证。模型绑定与许可说明见[主应用说明](https://github.com/aib-abc/YumeChat#live2d-安装与许可)和[第三方归属](NOTICE.md)。
 
 ![对话与 Live2D](docs/screenshots/chat-greenhouse.png)
 
