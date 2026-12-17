@@ -19,7 +19,7 @@ rem Use the Node runtime built into DeepSeek Harness. Keep paths out of command 
   "};" ^
   "$exe = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) -and ((Split-Path $_ -Leaf) -eq 'DeepSeek Harness.exe') -and (Test-Path -LiteralPath (Join-Path (Split-Path $_) 'resources\runtime\cli\bin\dsh.cmd') -PathType Leaf) } | Select-Object -First 1;" ^
   "if (!$exe) { Write-Host 'DeepSeek Harness Desktop not found. Start it first or set YUME_DSH_EXE to DeepSeek Harness.exe.'; exit 1 };" ^
-  "$env:ELECTRON_RUN_AS_NODE='1'; $env:YUME_DSH_EXE=$exe; & $exe $env:YUME_SETUP; exit $LASTEXITCODE"
+  "$env:ELECTRON_RUN_AS_NODE='1'; $env:YUME_DSH_EXE=$exe; & $exe $env:YUME_SETUP | Out-Host; exit $LASTEXITCODE"
 set "result=%errorlevel%"
 echo.
 if not defined YUME_INSTALL_QUIET pause
