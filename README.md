@@ -8,7 +8,7 @@
 
 ## 安装或升级到 2.0.0
 
-适用于 Windows 上的 DeepSeek Harness Desktop。开发和验证使用桌面端随附的 DSH 0.3.0-rc.3 运行环境。需要本机用户配置、可写的应用目录和支持 WebGL 的图形环境。其他预览版本的插件加载接口可能变化。
+适用于 Windows 上的 DeepSeek Harness Desktop。开发和验证使用桌面端随附的 DSH 0.3.0-rc.3 运行环境。**首次安装 Harness 后请先启动一次，等原生主界面出现并初始化桌面配置，再完全退出。** 需要本机用户配置、可写的应用目录和支持 WebGL 的图形环境。其他预览版本的插件加载接口可能变化。
 
 请先阅读[许可与资源说明](NOTICE.md)和[第三方许可](THIRD-PARTY.md)。构建包中 Cubism Web Framework 部分适用 [Live2D Open Software License](https://www.live2d.com/eula/live2d-open-software-license-agreement_cn.html)。接收该部分须承接其协议，若不接受，请勿下载、安装或传播含该部分的构建包。
 
