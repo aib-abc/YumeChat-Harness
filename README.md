@@ -98,8 +98,6 @@ npm --prefix ./YumeChat-Harness test
 
 ## 社区与版权
 
-欢迎非营利学习、交流和反馈。**YumeChat 交流群 1138122366**
-
-<img src="docs/community.jpg" alt="YumeChat QQ 交流群二维码" width="240">
+欢迎非营利学习、交流和反馈。
 
 原创且有权授权的代码采用 [MIT](LICENSE)。模型、美术、课程、场景、截图、标识及第三方组件各自保留原有权利，详见[许可说明](NOTICE.md)。本项目由社区独立维护。软件按现状提供，生成内容可能有误，请自行复核。若发现权利或署名问题，请在 [Issues](https://github.com/aib-abc/YumeChat-Harness/issues) 提供文件路径与权利依据，避免公开个人证件或密钥。
